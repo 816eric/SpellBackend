@@ -9,13 +9,6 @@ router = APIRouter(prefix="/settings", tags=["Settings"])
 
 @router.get("/{user_id}", response_model=UserSetting)
 def get_settings(user_id: int, session: Session = Depends(get_session_dep)):
-    if spelling_prefs is not None:
-        try:
-            ok = isinstance(json.loads(spelling_prefs), dict) and len(spelling_prefs) <= 20000
-        except ValueError:
-            ok = False
-        if not ok:
-            raise HTTPException(status_code=400, detail="spelling_prefs must be a JSON object")
     manager = SettingManager(session)
     setting = manager.get_user_setting(user_id)
     if not setting:
@@ -51,6 +44,13 @@ def update_settings(
             ok = False
         if not ok or len(moe_lessons) > 20000:
             raise HTTPException(status_code=400, detail="moe_lessons must be a JSON object of grade -> list of lesson keys")
+    if spelling_prefs is not None:
+        try:
+            ok = isinstance(json.loads(spelling_prefs), dict) and len(spelling_prefs) <= 20000
+        except ValueError:
+            ok = False
+        if not ok:
+            raise HTTPException(status_code=400, detail="spelling_prefs must be a JSON object")
     manager = SettingManager(session)
     setting = manager.update_user_setting(user_id, study_words_source, num_study_words, spell_repeat_count, moe_grade.upper() if moe_grade else None, moe_lessons, spelling_prefs)
     return setting
