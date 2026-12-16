@@ -2,6 +2,11 @@ from sqlmodel import SQLModel, Session, select
 import sqlite3
 from src.db_session import engine
 
+WORD_DRAGON_DESCRIPTION = (
+    "Help Ember the dragon fly through 5 story levels - collect treasure "
+    "and answer rune-stone word questions to bring back the dragon fire!"
+)
+
 def _uppercase_user_names(db_path):
     """Accounts created before names were stored uppercase (e.g. "jianbo")
     404 on every route that looks users up by the uppercased name. Rename
@@ -193,28 +198,28 @@ def init_db():
         game_count = session.exec(select(MiniGame)).first()
         if not game_count:
             session.add(MiniGame(
-                name="Word Snake",
-                description="Eat, grow, survive - answer vocab questions from your own deck to power up.",
-                icon="🐍",
+                name="Word Dragon",
+                description=WORD_DRAGON_DESCRIPTION,
+                icon="🐉",
                 game_type="native",
-                native_key="word_snake",
+                native_key="word_dragon",
                 unlock_cost=50,
                 play_cost=10,
             ))
             session.commit()
         else:
-            # Earlier seed created Word Snake as an iframe embed of a
-            # third-party site; switch it to the built-in native version.
+            # Word Snake became Word Dragon (a level/story-based dragon game).
+            # Rename the existing catalog row in place so players keep their
+            # unlock; this also covers the old iframe-embed seed.
             existing_snake = session.exec(
                 select(MiniGame).where(MiniGame.name == "Word Snake")
             ).first()
-            if existing_snake and existing_snake.game_type != "native":
+            if existing_snake:
+                existing_snake.name = "Word Dragon"
+                existing_snake.icon = "🐉"
                 existing_snake.game_type = "native"
-                existing_snake.native_key = "word_snake"
-                existing_snake.description = (
-                    "Eat, grow, survive - answer vocab questions from your "
-                    "own deck to power up."
-                )
+                existing_snake.native_key = "word_dragon"
+                existing_snake.description = WORD_DRAGON_DESCRIPTION
                 session.add(existing_snake)
                 session.commit()
 

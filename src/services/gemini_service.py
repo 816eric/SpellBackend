@@ -68,7 +68,7 @@ class GeminiService:
         self, word: str, question: str, options: List[str], correct_option: str
     ) -> str:
         """One short, kid-friendly sentence on why `correct_option` is right
-        for this vocabulary quiz question - used by the Word Snake game's
+        for this vocabulary quiz question - used by the Word Dragon game's
         Knowledge Stone quiz to teach the reasoning, not just reveal the
         answer. Written in the same language as the question, since these
         quizzes are Chinese-language vocab questions as often as English."""

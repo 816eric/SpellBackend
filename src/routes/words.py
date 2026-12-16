@@ -61,7 +61,7 @@ def get_tags(name: str):
 
 @router.get("/quiz-pool")
 def get_quiz_pool(limit: int = 100):
-    """All words (any user, global) that have quiz data - the Word Snake
+    """All words (any user, global) that have quiz data - the Word Dragon
     game's Knowledge Stones fall back to this when a player's own deck
     doesn't happen to include any quiz-tagged words (most words in the
     database don't have quiz content yet, so most decks won't)."""
@@ -144,7 +144,7 @@ def get_quiz(word_id: int):
 @router.get("/{word_id}/quiz-explanation")
 def get_quiz_explanation(word_id: int):
     """Why the quiz's correct answer is right, as one kid-friendly sentence
-    (Word Snake's Knowledge Stone quiz shows this after the player answers).
+    (Word Dragon's Rune Stone quiz shows this after the player answers).
     Generated once via Gemini and cached back onto the word's `quiz` JSON
     under an `explanation` key, so repeat plays of the same stone are
     instant and don't re-hit the LLM."""
