@@ -3,7 +3,9 @@ import sys
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from src.routes import users, words, study, rewards, tags, login, ai, settings, history, tts, levels, streaks, unlockables, challenges, lessons, minigames, bosses, achievements, moe_words, daily_goals, usage, report
-from src.db_session import init_db, migrate_plaintext_passwords, encrypt_pii
+from src.db_session import init_db, migrate_plaintext_passwords, encrypt_pii, DB_PATH
+from src.services import grade_promotion
+from starlette.concurrency import run_in_threadpool
 from src.routes import admin_routes
 from src.routes.admin_routes import authenticate
 from src.routes import leaderboard
@@ -66,6 +68,20 @@ app.add_middleware(
 init_db()
 migrate_plaintext_passwords()
 encrypt_pii()
+grade_promotion.promote_if_new_year(DB_PATH)
+
+
+@app.middleware("http")
+async def promote_grades_on_new_year(request, call_next):
+    # Machines sleep when idle, so there's no reliable 1 January job:
+    # the first request of a new school year promotes everyone instead.
+    # Cheap after that (an in-memory year check).
+    if grade_promotion._checked_year != grade_promotion._school_year():
+        try:
+            await run_in_threadpool(grade_promotion.promote_if_new_year, DB_PATH)
+        except Exception as e:  # never fail a request over this
+            print(f"Grade promotion failed: {e}")
+    return await call_next(request)
 
 # Include Routers
 app.include_router(users.router)
